@@ -1,0 +1,178 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="text-success fw-bold mb-1">Portal de Permisos de Circulación</h2>
+      <p class="text-muted mb-0">Compra individual o multivehículo — Ilustre Municipalidad de Vichuquén</p>
+    </div>
+    <a routerLink="/historial-pagos" class="btn btn-outline-success">Ver Historial y Pagar Cuota 2</a>
+  </div>
+  <!-- Paso 1: Búsqueda de Cliente -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-light fw-bold">1. Búsqueda de Cliente</div>
+    <div class="card-body">
+      <form [formGroup]="formBusqueda" (ngSubmit)="buscarClientes()" class="row g-3 align-items-end">
+        <div class="col-md-6">
+          <label class="form-label">Buscar por RUT o Nombre</label>
+          <input type="text" class="form-control" formControlName="termino" placeholder="Ej: 12.345.678-5 o María">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Período</label>
+          <input type="number" class="form-control" formControlName="periodo">
+        </div>
+        <div class="col-md-3">
+          <button type="submit" class="btn btn-success w-100">Buscar en BD</button>
+        </div>
+      </form>
+      @if (clientes().length > 0) {
+      <div class="table-responsive mt-3">
+        <table class="table table-sm table-hover align-middle">
+          <thead>
+            <tr>
+              <th>RUT</th>
+              <th>Nombre</th>
+              <th>Correo</th>
+              <th class="text-end">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of clientes(); track c.id) {
+            <tr [class.table-success]="clienteSeleccionado()?.id === c.id">
+              <td>{{ c.rut }}</td>
+              <td class="fw-semibold">{{ c.nombre }}</td>
+              <td>{{ c.correo }}</td>
+              <td class="text-end">
+                <button type="button" class="btn btn-sm btn-outline-success" (click)="seleccionarCliente(c)">
+                  Ver Vehículos
+                </button>
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+    </div>
+  </div>
+  <!-- Paso 2: Selección Múltiple de Vehículos -->
+  @if (clienteSeleccionado(); as cliente) {
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-light fw-bold d-flex justify-content-between">
+      <span>2. Vehículos de {{ cliente.nombre }} ({{ cliente.rut }})</span>
+      <span class="badge bg-success">{{ seleccionadosIds().length }} seleccionado(s)</span>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 50px;">Sel.</th>
+              <th>Patente</th>
+              <th>Tipo</th>
+              <th>Marca / Modelo</th>
+              <th>Año</th>
+              <th>Municipalidad</th>
+              <th>Estado Permiso</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of vehiculos(); track v.id) {
+            <tr [class.table-secondary]="!v.elegible">
+              <td class="text-center">
+                <input type="checkbox" class="form-check-input" [checked]="estaSeleccionado(v.id)"
+                  [disabled]="!v.elegible" (change)="toggleVehiculo(v)">
+              </td>
+              <td class="fw-bold">{{ v.patente }}</td>
+              <td>{{ v.tipo }}</td>
+              <td>{{ v.marca }} {{ v.modelo }}</td>
+              <td>{{ v.anio }}</td>
+              <td>{{ v.municipalidad }}</td>
+              <td>
+                <span class="badge" [class.bg-success]="v.estado_permiso === 'PAGADO'"
+                  [class.bg-warning]="v.estado_permiso === 'PARCIALMENTE_PAGADO'"
+                  [class.text-dark]="v.estado_permiso === 'PARCIALMENTE_PAGADO'"
+                  [class.bg-secondary]="v.estado_permiso === 'PENDIENTE_PAGO'">
+                  {{ v.estado_permiso.replace('_', ' ') }}
+                </span>
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <button type="button" class="btn btn-primary" [disabled]="seleccionadosIds().length === 0 || loading.cargando()"
+        (click)="cotizarSeleccionados()">
+        Cotizar Vehículos Seleccionados ({{ seleccionadosIds().length }})
+      </button>
+    </div>
+  </div>
+  }
+  <!-- Paso 3: Desglose de Cotización y Confirmación de Pago -->
+  @if (cotizacion(); as cot) {
+  <div class="card shadow border-success mb-4">
+    <div class="card-header bg-success text-white fw-bold">
+      3. Resumen de Cotización y Modalidad de Pago (Período {{ cot.periodo }})
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead>
+            <tr>
+              <th>Patente / Vehículo</th>
+              <th class="text-end">Valor Base</th>
+              <th>Detalle Cargos Municipales</th>
+              <th class="text-end">Total Cargos</th>
+              <th class="text-end">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of cot.items; track item.vehiculo_id) {
+            <tr>
+              <td><strong>{{ item.patente }}</strong> — {{ item.tipo }} {{ item.marca }} {{ item.modelo }}</td>
+              <td class="text-end">{{ item.valor_base | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+              <td>
+                @for (cargo of item.cargos_detalle; track cargo.descripcion) {
+                <div class="small text-muted">
+                  • {{ cargo.descripcion }}: {{ cargo.monto | currency:'CLP':'symbol-narrow':'1.0-0' }}
+                </div>
+                }
+              </td>
+              <td class="text-end">{{ item.total_cargos | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+              <td class="text-end fw-bold">{{ item.subtotal | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="row mt-4 align-items-center">
+        <div class="col-md-7" [formGroup]="formPago">
+          <label class="form-label fw-bold">Seleccione Modalidad de Pago:</label>
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="radio" id="modTotal" value="TOTAL" formControlName="modalidad">
+            <label class="form-check-label" for="modTotal">
+              <strong>Pago Total (1 operación):</strong>
+              {{ cot.total_general | currency:'CLP':'symbol-narrow':'1.0-0' }}
+            </label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" id="modCuotas" value="DOS_CUOTAS" formControlName="modalidad">
+            <label class="form-check-label" for="modCuotas">
+              <strong>Plan Dos Cuotas:</strong>
+              Cuota 1 ahora {{ cot.plan_dos_cuotas.cuota_1 | currency:'CLP':'symbol-narrow':'1.0-0' }}
+              | Cuota 2 pendiente {{ cot.plan_dos_cuotas.cuota_2 | currency:'CLP':'symbol-narrow':'1.0-0' }}
+            </label>
+          </div>
+        </div>
+        <div class="col-md-5 text-md-end mt-3 mt-md-0">
+          <div class="fs-4 fw-bold text-success mb-2">
+            Total Consolidado: {{ cot.total_general | currency:'CLP':'symbol-narrow':'1.0-0' }}
+          </div>
+          <button type="button" class="btn btn-success btn-lg" [disabled]="procesandoPago() || loading.cargando()"
+            (click)="confirmarPago()">
+            Confirmar y Pagar Ahora
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+</div>

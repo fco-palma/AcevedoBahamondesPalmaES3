@@ -1,0 +1,101 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-success fw-bold mb-0">Historial de Compras, Cuotas y Comprobantes</h2>
+    <a routerLink="/portal-pagos" class="btn btn-success">Ir al Portal de Pagos</a>
+  </div>
+  @if (clientes().length > 1) {
+  <div class="mb-3 d-flex gap-2 flex-wrap">
+    @for (c of clientes(); track c.id) {
+    <button type="button" class="btn btn-sm" [class.btn-success]="clienteActivoId() === c.id"
+      [class.btn-outline-success]="clienteActivoId() !== c.id" (click)="cargarHistorial(c.id)">
+      {{ c.nombre }} ({{ c.rut }})
+    </button>
+    }
+  </div>
+  }
+  @if (compras().length === 0) {
+  <div class="alert alert-info">Este cliente aún no registra compras de permisos de circulación.</div>
+  }
+  @for (compra of compras(); track compra.id) {
+  <div class="card shadow-sm mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center bg-light">
+      <div>
+        <strong>Compra #{{ compra.id }}</strong> — Período {{ compra.periodo }}
+        ({{ compra.modalidad === 'TOTAL' ? 'Pago Total' : 'Plan Dos Cuotas' }})
+      </div>
+      <span class="badge" [class.bg-success]="compra.estado === 'PAGADO'"
+        [class.bg-warning]="compra.estado === 'PARCIALMENTE_PAGADO'"
+        [class.text-dark]="compra.estado === 'PARCIALMENTE_PAGADO'">
+        {{ compra.estado.replace('_', ' ') }}
+      </span>
+    </div>
+    <div class="card-body">
+      <div class="row mb-3">
+        <div class="col-md-4"><strong>Total:</strong> {{ compra.total_general | currency:'CLP':'symbol-narrow':'1.0-0'
+          }}</div>
+        <div class="col-md-4 text-success"><strong>Pagado:</strong> {{ compra.monto_pagado |
+          currency:'CLP':'symbol-narrow':'1.0-0' }}</div>
+        <div class="col-md-4 text-danger"><strong>Saldo Pendiente:</strong> {{ compra.saldo |
+          currency:'CLP':'symbol-narrow':'1.0-0' }}</div>
+      </div>
+      <h6>Vehículos Incluidos:</h6>
+      <ul class="small">
+        @for (v of compra.vehiculos; track v.patente) {
+        <li><strong>{{ v.patente }}</strong> ({{ v.tipo }}) — Base: {{ v.valor_base |
+          currency:'CLP':'symbol-narrow':'1.0-0' }} + Cargos: {{ v.cargos | currency:'CLP':'symbol-narrow':'1.0-0' }} =
+          <strong>{{ v.subtotal |
+            currency:'CLP':'symbol-narrow':'1.0-0' }}</strong></li>
+        }
+      </ul>
+      @if (compra.cuotas.length > 0) {
+      <h6 class="mt-3">Detalle de Cuotas:</h6>
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered">
+          <thead>
+            <tr>
+              <th>Cuota</th>
+              <th>Monto</th>
+              <th>Estado</th>
+              <th>Fecha Pago</th>
+              <th class="text-end">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (q of compra.cuotas; track q.id) {
+            <tr>
+              <td>Cuota {{ q.numero_cuota }} de 2</td>
+              <td>{{ q.monto | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+              <td><span class="badge" [class.bg-success]="q.estado === 'PAGADA'" [class.bg-secondary]="q.estado ===
+'PENDIENTE'">{{ q.estado }}</span></td>
+              <td>{{ q.fecha_pago ? (q.fecha_pago | date:'dd/MM/yyyy HH:mm') : 'Pendiente' }}</td>
+              <td class="text-end">
+                @if (q.estado === 'PENDIENTE') {
+                <button type="button" class="btn btn-sm btn-primary" [disabled]="pagandoCuota() || loading.cargando()"
+                  (click)="pagarCuotaPendiente(q.id)">
+                  Pagar Cuota {{ q.numero_cuota }}
+                </button>
+                } @else {
+                <button type="button" class="btn btn-sm btn-outline-danger" (click)="pagarCuotaPendiente(q.id)"
+                  title="Probar bloqueo de pago duplicado (HTTP 409)">
+                  Probar Duplicado
+                </button>
+                }
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+      <h6 class="mt-3">Comprobantes Emitidos:</h6>
+      <div class="d-flex gap-2 flex-wrap">
+        @for (comp of compra.comprobantes; track comp.folio) {
+        <a [routerLink]="['/pago-confirmado', comp.folio]" class="btn btn-sm btn-outline-success">
+          Folio {{ comp.folio }} ({{ comp.monto_pagado | currency:'CLP':'symbol-narrow':'1.0-0' }})
+        </a>
+        }
+      </div>
+    </div>
+  </div>
+  }
+</div>

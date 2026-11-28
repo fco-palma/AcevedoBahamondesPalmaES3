@@ -1,0 +1,51 @@
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white text-center py-3">
+                    <h4 class="mb-0">Portal Municipal de Vichuquén</h4>
+                    <small>Acceso a Permisos de Circulación</small>
+                </div>
+                <div class="card-body p-4">
+                    <form [formGroup]="form" (ngSubmit)="iniciarSesion()">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Correo electrónico</label>
+                            <input type="email" class="form-control" formControlName="correo"
+                                placeholder="usuario@vichuquen.cl">
+                            @if (form.controls.correo.touched && form.controls.correo.invalid) {
+                            <div class="text-danger small mt-1">Ingrese un correo electrónico válido.</div>
+                            }
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Contraseña</label>
+                            <input type="password" class="form-control" formControlName="password"
+                                placeholder="••••••••">
+                            @if (form.controls.password.touched && form.controls.password.invalid) {
+                            <div class="text-danger small mt-1">La contraseña debe tener al menos 6 caracteres.</div>
+                            }
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 fw-semibold" [disabled]="loading.cargando()">
+                            Ingresar
+                        </button>
+                    </form>
+                    <hr class="my-4">
+                    <p class="small text-muted mb-2">Accesos rápidos de prueba (BD semilla):</p>
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm"
+                            (click)="cargarCredencialDemo('admin@vichuquen.cl', 'Admin2026*')">
+                            Administrador Municipal (admin@vichuquen.cl)
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm"
+                            (click)="cargarCredencialDemo('maria.gonzalez@ejemplo.cl', 'Cliente2026*')">
+                            Cliente con 3 Vehículos (María González)
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm"
+                            (click)="cargarCredencialDemo('carlos.munoz@ejemplo.cl', 'Cliente2026*')">
+                            Cliente con 1 Vehículo (Carlos Muñoz)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

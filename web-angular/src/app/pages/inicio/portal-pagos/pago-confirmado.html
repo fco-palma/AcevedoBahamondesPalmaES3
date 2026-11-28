@@ -1,0 +1,76 @@
+<div class="container py-4">
+  @if (comprobante(); as c) {
+  <div class="card shadow border-success">
+    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+      <div>
+        <h4 class="mb-0">Comprobante de Pago — {{ c.municipalidad }}</h4>
+        <small>Folio Único: <strong>{{ c.folio }}</strong></small>
+      </div>
+      <button type="button" class="btn btn-light fw-bold" (click)="descargarPdf()">
+        Descargar Boleta PDF
+      </button>
+    </div>
+    <div class="card-body">
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <p class="mb-1"><strong>Cliente:</strong> {{ c.cliente.nombre }} ({{ c.cliente.rut }})</p>
+          <p class="mb-1"><strong>Período:</strong> {{ c.periodo }}</p>
+          <p class="mb-0"><strong>Modalidad:</strong> {{ c.modalidad === 'TOTAL' ? 'Pago Total' : 'Plan Dos Cuotas'
+            }}</p>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <p class="mb-1"><strong>Fecha de Pago:</strong> {{ c.fecha_pago | date:'dd/MM/yyyy HH:mm' }}</p>
+          <p class="mb-1"><strong>Detalle:</strong> {{ c.numero_cuota_pagada ? 'Cuota ' + c.numero_cuota_pagada + ' de
+            2' : 'Pago Único' }}</p>
+          <p class="mb-0"><strong>Estado Compra:</strong> <span class="badge bg-info text-dark">{{
+              c.estado_compra.replace('_', ' ') }}</span></p>
+        </div>
+      </div>
+      <table class="table table-bordered">
+        <thead class="table-light">
+          <tr>
+            <th>Patente</th>
+            <th>Vehículo</th>
+            <th class="text-end">Valor Base</th>
+            <th class="text-end">Cargos</th>
+            <th class="text-end">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (v of c.vehiculos; track v.patente) {
+          <tr>
+            <td class="fw-bold">{{ v.patente }}</td>
+            <td>{{ v.tipo }} {{ v.marca }} {{ v.modelo }}</td>
+            <td class="text-end">{{ v.valor_base | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+            <td class="text-end">{{ v.cargos | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+            <td class="text-end fw-bold">{{ v.subtotal | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+      <div class="row justify-content-end mt-3">
+        <div class="col-md-5">
+          <ul class="list-group">
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Total General de Compra</span>
+              <strong>{{ c.total_general | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between list-group-item-success">
+              <span>Monto Pagado en esta Operación</span>
+              <strong>{{ c.monto_pagado | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Saldo Restante</span>
+              <strong>{{ c.saldo_restante | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <a routerLink="/portal-pagos" class="btn btn-outline-success">Nueva Compra</a>
+        <a routerLink="/historial-pagos" class="btn btn-outline-primary">Ir al Historial y Cuotas</a>
+      </div>
+    </div>
+  </div>
+  }
+</div>
