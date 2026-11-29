@@ -1,0 +1,41 @@
+<header class="page-hero">
+  <div class="container">
+    <span class="eyebrow">{{ page.eyebrow }}</span>
+    <h1>{{ page.title }}</h1>
+    <p>{{ page.intro }}</p>
+  </div>
+</header>
+
+<section class="content-section">
+  <div class="container content-layout">
+    <div class="content-main">
+      @if (page.image) {
+        <img class="feature-image" [src]="page.image" [alt]="page.title">
+      }
+      @for (section of page.sections; track section.title) {
+        <article class="content-block">
+          <h2>{{ section.title }}</h2>
+          <p>{{ section.text }}</p>
+          @if (section.links) {
+            <div class="link-list">
+              @for (link of section.links; track link.label) {
+                @if (link.url.startsWith('/')) {
+                  <a class="content-link" [routerLink]="link.url">{{ link.label }} <span aria-hidden="true">→</span></a>
+                } @else {
+                  <a class="content-link" [href]="link.url" target="_blank" rel="noopener">{{ link.label }} <span aria-hidden="true">↗</span></a>
+                }
+              }
+            </div>
+          }
+        </article>
+      }
+    </div>
+    <aside class="content-aside">
+      <span class="eyebrow">Enlaces rápidos</span>
+      <a routerLink="/alcalde">Autoridades</a>
+      <a routerLink="/departamentos">Departamentos</a>
+      <a routerLink="/inicio/permiso-circulacion">Permisos de circulación</a>
+      <a routerLink="/contacto">Contacto municipal</a>
+    </aside>
+  </div>
+</section>
