@@ -1,0 +1,8 @@
+
+:host { display: block; }
+.footer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
+footer h2 { margin: .5rem 0 1rem; color: var(--white); font-size: 1.35rem; }
+footer p { color: rgba(255,255,255,.75); }
+footer a { color: var(--white); }
+footer a:hover { color: var(--sand); }
+@media (max-width: 700px) { .footer-grid { grid-template-columns: 1fr; gap: 1.5rem; } }
