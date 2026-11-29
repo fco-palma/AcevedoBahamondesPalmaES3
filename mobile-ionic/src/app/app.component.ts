@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { IonApp, IonRouterOutlet, IonSpinner, IonButton } from '@ionic/angular/standalone';
+﻿import { Component, inject } from '@angular/core';
+import { IonApp, IonRouterOutlet, IonSpinner, IonButton } from '@ionic/angular';
 import { LoadingService } from './services/loading.service';
 import { AlertService } from './services/alert.service';
 @Component({

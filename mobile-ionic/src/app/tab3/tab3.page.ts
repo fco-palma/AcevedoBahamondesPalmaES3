@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+﻿import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -6,7 +6,7 @@ import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonCard, IonCardHeader,
   IonCardTitle, IonCardSubtitle, IonCardContent, IonButton, IonRefresher,
   IonRefresherContent
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { AuthService } from '../services/auth.service';
 import { MobileApiService } from '../services/mobile-api.service';
 import { LoadingService } from '../services/loading.service';
@@ -45,7 +45,7 @@ export class Tab3Page {
     this.api.obtenerCompras(clienteId)
       .pipe(finalize(() => {
         this.loading.hide();
-        (event?.target as HTMLIonRefresherElement | undefined)?.complete();
+        (event?.target as any)?.complete();
       }))
       .subscribe({
         next: compras => {

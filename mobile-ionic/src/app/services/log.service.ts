@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+﻿import { Injectable, signal } from '@angular/core';
 export interface LogEntrada {
   nivel: 'INFO' | 'WARN' | 'ERROR';
   fecha: string;

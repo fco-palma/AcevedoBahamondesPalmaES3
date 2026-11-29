@@ -1,4 +1,4 @@
-export interface UsuarioMovil {
+﻿export interface UsuarioMovil {
   id: number;
   correo: string;
   nombre: string;

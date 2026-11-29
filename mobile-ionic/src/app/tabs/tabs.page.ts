@@ -1,7 +1,5 @@
-import { Component } from '@angular/core';
-
-import { Component } from '@angular/core';
-import { IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel } from '@ionic/angular/standalone';
+﻿import { Component } from '@angular/core';
+import { IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { carOutline, cardOutline, documentTextOutline } from 'ionicons/icons';
 @Component({
