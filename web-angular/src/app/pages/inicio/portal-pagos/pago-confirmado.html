@@ -63,6 +63,10 @@
               <span>Saldo Restante</span>
               <strong>{{ c.saldo_restante | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
             </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span>Cuotas Pendientes</span>
+              <strong>{{ c.modalidad === 'DOS_CUOTAS' && c.saldo_restante > 0 ? 1 : 0 }}</strong>
+            </li>
           </ul>
         </div>
       </div>

@@ -27,7 +27,6 @@ export const routes: Routes = [
 	{ path: 'inicio/concurso-publico', component: ContentPage, data: { page: 'concurso' } },
 	{ path: 'inicio/jpl', component: ContentPage, data: { page: 'jpl' } },
 	{ path: 'inicio/permiso-circulacion', component: ContentPage, data: { page: 'permiso' } },
-	{ path: 'portal-pagos', component: PortalPagos },
 	{ path: 'pago-confirmado', component: PagoConfirmado },
 	{ path: 'inicio/pladeco', component: ContentPage, data: { page: 'pladeco' } },
 	{ path: 'inicio/plan-regulador', component: ContentPage, data: { page: 'plan' } },

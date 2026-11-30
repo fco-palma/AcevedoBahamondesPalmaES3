@@ -19,6 +19,9 @@
           <label class="form-label">Período</label>
           <input type="number" class="form-control" formControlName="periodo">
         </div>
+        @if (formBusqueda.controls.periodo.touched && formBusqueda.controls.periodo.invalid) {
+          <div class="text-danger small mt-1">Ingrese un período válido (2020 a 2035).</div>
+        }
         <div class="col-md-3">
           <button type="submit" class="btn btn-success w-100">Buscar en BD</button>
         </div>

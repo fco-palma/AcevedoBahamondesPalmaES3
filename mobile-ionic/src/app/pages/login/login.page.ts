@@ -36,24 +36,24 @@ export class LoginPage {
   ingresar(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.alert.advertencia('Ingrese correo y contraseÃ±a vÃ¡lidos.');
+      this.alert.advertencia('Ingrese correo y contraseña válidos.');
       return;
     }
     const { correo, password } = this.form.getRawValue();
-    this.loading.show('Iniciando sesiÃ³n...');
+    this.loading.show('Iniciando sesión...');
     this.auth.login(correo, password)
       .pipe(finalize(() => this.loading.hide()))
       .subscribe({
         next: res => {
           if (!res.usuario.cliente_id) {
-            this.alert.advertencia('Use una cuenta de Cliente (ej: maria.gonzalez@ejemplo.cl) en la app mÃ³vil.');
+            this.alert.advertencia('Use una cuenta de Cliente (ej: maria.gonzalez@ejemplo.cl) en la app móvil.');
           }
           this.alert.exito(`Hola, ${res.usuario.nombre}`);
           this.router.navigate(['/tabs/tab1']);
         },
         error: err => {
           this.log.error('MOBILE_LOGIN_ERROR', { correo, status: err?.status });
-          this.alert.error(err?.error?.detail || 'Credenciales invÃ¡lidas.');
+          this.alert.error(err?.error?.detail || 'Credenciales inválidas.');
         }
       });
   }

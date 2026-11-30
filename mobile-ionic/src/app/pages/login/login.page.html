@@ -19,6 +19,11 @@
           formControlName="correo"
           class="ion-margin-bottom">
         </ion-input>
+        @if (form.controls.correo.touched && form.controls.correo.invalid) {
+          <ion-note color="danger" class="ion-margin-bottom" style="display:block;">
+            Ingrese un correo electrónico válido.
+          </ion-note>
+        }
         <ion-input
           label="Contraseña"
           labelPlacement="stacked"
@@ -27,6 +32,11 @@
           formControlName="password"
           class="ion-margin-bottom">
         </ion-input>
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <ion-note color="danger" class="ion-margin-bottom" style="display:block;">
+            La contraseña debe tener al menos 6 caracteres.
+          </ion-note>
+        }
         <ion-button expand="block" color="success" type="submit" [disabled]="loading.cargando()">
           Ingresar
         </ion-button>
